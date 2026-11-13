@@ -42,6 +42,12 @@ const bootstrapFdFlag = Flag.Int("bootstrap-fd").pipe(
   Flag.withDescription("Read one-time bootstrap secrets from the given file descriptor."),
   Flag.optional,
 );
+const authTokenFileFlag = Flag.String("auth-token-file").pipe(
+  Flag.withDescription(
+    "File holding a bearer token (at least 32 characters) that API clients such as a Kubernetes operator can use; read at startup (equivalent to T3CODE_AUTH_TOKEN_FILE).",
+  ),
+  Flag.optional,
+);
 const autoBootstrapProjectFromCwdFlag = Flag.Boolean("auto-bootstrap-project-from-cwd").pipe(
   Flag.withDescription(
     "Create a project for the current working directory on startup when missing.",
@@ -87,6 +93,7 @@ export const sharedServerCommandFlags = {
   devUrl: devUrlFlag,
   noBrowser: noBrowserFlag,
   bootstrapFd: bootstrapFdFlag,
+  authTokenFile: authTokenFileFlag,
   autoBootstrapProjectFromCwd: autoBootstrapProjectFromCwdFlag,
   logWebSocketEvents: logWebSocketEventsFlag,
   tailscaleServeEnabled: tailscaleServeFlag,
