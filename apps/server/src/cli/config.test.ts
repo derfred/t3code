@@ -1,4 +1,3 @@
-import * as Redacted from "effect/Redacted";
 // oxlint-disable effecttsgo/node-builtin-import -- spawns a real live process and opens raw file descriptors for the cases
 import * as NodeChildProcess from "node:child_process";
 import * as NodeEvents from "node:events";
@@ -13,6 +12,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
+import * as Redacted from "effect/Redacted";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 

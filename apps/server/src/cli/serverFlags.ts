@@ -39,7 +39,7 @@ const noBrowserFlag = Flag.Boolean("no-browser").pipe(
 );
 const authTokenFileFlag = Flag.String("auth-token-file").pipe(
   Flag.withDescription(
-    "File holding a bearer token (at least 32 characters) that API clients such as a Kubernetes operator can use; read at startup (equivalent to T3CODE_AUTH_TOKEN_FILE).",
+    "File holding a bearer token (at least 32 characters) that API clients such as a Kubernetes operator can use; re-read when it changes (equivalent to T3CODE_AUTH_TOKEN_FILE).",
   ),
   Flag.optional,
 );
