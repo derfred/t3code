@@ -37,6 +37,12 @@ const noBrowserFlag = Flag.Boolean("no-browser").pipe(
   Flag.withDescription("Disable automatic browser opening."),
   Flag.optional,
 );
+const authTokenFileFlag = Flag.String("auth-token-file").pipe(
+  Flag.withDescription(
+    "File holding a bearer token (at least 32 characters) that API clients such as a Kubernetes operator can use; read at startup (equivalent to T3CODE_AUTH_TOKEN_FILE).",
+  ),
+  Flag.optional,
+);
 const bootstrapFdFlag = Flag.Int("bootstrap-fd").pipe(
   Flag.withSchema(Schema.Int),
   Flag.withDescription("Read one-time bootstrap secrets from the given file descriptor."),
@@ -87,6 +93,7 @@ export const sharedServerCommandFlags = {
   devUrl: devUrlFlag,
   noBrowser: noBrowserFlag,
   bootstrapFd: bootstrapFdFlag,
+  authTokenFile: authTokenFileFlag,
   autoBootstrapProjectFromCwd: autoBootstrapProjectFromCwdFlag,
   logWebSocketEvents: logWebSocketEventsFlag,
   tailscaleServeEnabled: tailscaleServeFlag,
