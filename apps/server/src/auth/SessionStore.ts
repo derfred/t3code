@@ -1389,13 +1389,14 @@ const make = Effect.gen(function* () {
     yield* Effect.logInfo("Rotated the configured auth token.", { path: filePath });
   }).pipe(Effect.ignoreCause({ log: true }), Effect.withSpan("SessionStore.reloadAuthTokenFile"));
 
-  // The directory, not the file: a Kubernetes Secret volume swaps a symlink
-  // (..data) rather than writing the file. Any event re-reads, and an
-  // unchanged value is a no-op, so the events' paths don't matter.
+  // Kubernetes swaps the Secret volume's ..data symlink, so watch the directory.
+  // Isolate watch failures before merging so polling survives. One consumer
+  // serializes rotations even when a tick and a directory event coincide.
   if (serverConfig.authTokenFile !== undefined) {
     yield* fs.watch(path.dirname(serverConfig.authTokenFile)).pipe(
+      Stream.ignoreCause({ log: true }),
+      Stream.merge(Stream.tick("30 seconds").pipe(Stream.drop(1))),
       Stream.runForEach(() => reloadAuthTokenFile),
-      Effect.ignoreCause({ log: true }),
       Effect.forkScoped,
     );
   }

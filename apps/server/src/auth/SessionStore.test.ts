@@ -11,6 +11,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
+import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 import * as SqlClient from "effect/sql/SqlClient";
 
@@ -385,6 +386,38 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("SessionStore.lay
           yield* sessions.reloadAuthTokenFile;
           expect((yield* sessions.verify(newToken)).sessionId).toBe(rotated.sessionId);
         }).pipe(Effect.provide(layer), Effect.scoped);
+      }),
+  );
+
+  it.effect.each(["silent", "failed"] as const)(
+    "picks up token rotations with a %s directory watcher",
+    (watcher) =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const dir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-auth-token-poll-" });
+        const authTokenFile = `${dir}/token`;
+        const initial = "initial-configured-auth-token-that-is-long-enough";
+        yield* fs.writeFileString(authTokenFile, initial);
+        const layer = layerSessionStore({ authToken: Redacted.make(initial), authTokenFile });
+        yield* Effect.gen(function* () {
+          const sessions = yield* SessionStore.SessionStore;
+          let current = yield* sessions.verify(initial);
+          for (const version of [1, 2]) {
+            const next = `rotated-configured-auth-token-version-${version}`;
+            yield* fs.writeFileString(authTokenFile, next);
+            yield* TestClock.adjust("30 seconds");
+            yield* sessions.awaitInvalidation(current.sessionId);
+            current = yield* sessions.verify(next);
+          }
+        }).pipe(
+          Effect.provide(layer),
+          Effect.provideService(FileSystem.FileSystem, {
+            ...fs,
+            watch: () => (watcher === "silent" ? Stream.never : Stream.die("watch failed")),
+          }),
+          Effect.provide(TestClock.layer()),
+          Effect.scoped,
+        );
       }),
   );
 
